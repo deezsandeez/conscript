@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conscript</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='15' fill='white'%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --primary: #0f766e;
+  --primary-hover: #0d5e57;
+  --primary-soft: #f0fdfa;
+  --primary-ring: rgba(15, 118, 110, 0.14);
+  --warn-bg: #fef3c7;
+  --warn-border: #f59e0b;
+  --warn-ink: #92400e;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.print-only {
+  display: none;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Minimal Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+}
+
+.patient-pill {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+}
+.btn-ghost:hover:not(:disabled) { background: #eef2f6; color: var(--ink); }
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.icon-btn:hover { background: #eef2f6; color: var(--ink); }
+.icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* Container */
+.container {
+  max-width: 780px;
+  margin: 16px auto 56px;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.count-muted {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Compact Camera Bar */
+.scanner-card {
+  padding: 10px 14px;
+}
+
+.scanner-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.scanner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.scanner-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mode-select {
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.scanner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+.toggle-label input { accent-color: var(--primary); }
+
+.upload-btn {
+  border: 1px solid var(--border);
+}
+
+.viewport-wrap {
+  position: relative;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #0f172a;
+  border: 1.5px solid var(--primary);
+}
+
+#cameraVideo {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  pointer-events: none;
+}
+
+.scan-frame {
+  position: relative;
+  flex: 1;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #2dd4bf;
+  opacity: 0;
+}
+
+.scan-line.scanning {
+  opacity: 0.9;
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% { top: 8%; }
+  50% { top: 90%; }
+  100% { top: 8%; }
+}
+
+.scan-overlay-bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.btn-overlay {
+  background: #14b8a6;
+  color: #042f2e;
+  font-weight: 600;
+}
+
+/* Cleaner Investigations Section */
+.inv-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-inv-toggle {
+  margin-top: 0;
+}
+
+.inv-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inv-card {
+  padding: 14px 16px;
+}
+
+.inv-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inv-panel-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inv-panel-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+@media (max-width: 580px) {
+  .inv-panel-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.inv-panel-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.inv-panel-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.inv-panel-fields.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.inv-panel-fields.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 580px) {
+  .inv-panel-fields.cols-3,
+  .inv-panel-fields.cols-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inv-field span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.inv-field span small {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.inv-field input {
+  width: 100%;
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  outline: none;
+}
+
+.inv-field input:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+.other-inv-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.other-inv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.other-inv-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 28px;
+  gap: 8px;
+  align-items: start;
+}
+
+@media (max-width: 580px) {
+  .other-inv-row {
+    grid-template-columns: 1fr 1fr 28px;
+  }
+}
+
+.btn-add-inline {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-add-inline:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Investigation Summary Box (directly above prescriptions) */
+.inv-summary-box {
+  padding: 11px 14px;
+  background: var(--primary-soft);
+  border-color: rgba(15, 118, 110, 0.25);
+}
+
+.inv-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.inv-summary-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* Duplicate Class Warning Banner */
+.warning-banner {
+  padding: 9px 14px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  color: var(--warn-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Prescriptions */
+.rx-section-head {
+  padding: 0 2px;
+  margin-bottom: 8px;
+}
+
+.rx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rx-card {
+  padding: 12px 14px;
+  border-left: 3px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.rx-card:focus-within {
+  border-left-color: var(--primary);
+}
+
+.rx-card.has-warning {
+  border-left-color: var(--warn-border);
+  background: #fffdf5;
+}
+
+.rx-row-grid {
+  display: grid;
+  grid-template-columns: 24px 1.9fr 0.95fr 1.45fr 28px;
+  gap: 8px;
+  align-items: start;
+}
+
+@media (max-width: 680px) {
+  .rx-row-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.rx-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding-top: 9px;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+.class-tag {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.class-tag.warn {
+  color: var(--warn-ink);
+  font-weight: 600;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip-btn {
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+.chip-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Autocomplete Dropdown */
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.autocomplete-item {
+  padding: 7px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover,
+.autocomplete-item.active { background: var(--primary-soft); }
+
+.ac-main { font-size: 13px; font-weight: 600; }
+.ac-sub { font-size: 11px; color: var(--ink-muted); }
+
+.btn-add-drug {
+  margin-top: 8px;
+  width: 100%;
+  padding: 9px;
+  background: var(--surface);
+  color: var(--primary);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-add-drug:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Bottom Actions (Print + Next) */
+.bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.4);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+}
+.modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h3 { margin: 0; font-size: 15px; }
+.modal-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12.5px; font-weight: 600; }
+.form-group input, .form-group select {
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+}
+.help-text { margin: 0; font-size: 12px; color: var(--ink-muted); }
+.modal-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  background: #0f172a;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+/* Print Styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  .container {
+    margin: 0;
+    max-width: 100%;
+    gap: 14px;
+  }
+  .print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #0f172a;
+    font-size: 14px;
+  }
+  .inv-summary-box {
+    background: #ffffff;
+    border: 1px solid #94a3b8;
+  }
+  .print-rx-box {
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+  <!-- Minimal Topbar -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Conscript</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnPrevPatient" disabled title="Go to previous patient">← Previous</button>
+        <span class="patient-pill">Patient #<strong id="patientNumber">1</strong></span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSettings" title="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAll">Copy All</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print-Only Clinical Header -->
+    <div class="print-only print-header">
+      <div>
+        <strong>Conscript</strong> · Patient #<span id="printPatientNum">1</span>
+      </div>
+      <div id="printDate"></div>
+    </div>
+
+    <!-- Compact Live Camera Bar -->
+    <section class="card scanner-card no-print">
+      <div class="scanner-bar">
+        <div class="scanner-left">
+          <span class="live-dot" id="liveDot" hidden></span>
+          <span class="scanner-label">Camera Scanner</span>
+          <select id="selectScanMode" class="mode-select" aria-label="Scan mode">
+            <option value="auto">Auto (Rx + Labs)</option>
+            <option value="rx">Drug Chart</option>
+            <option value="labs">Lab Reports</option>
+          </select>
+        </div>
+        <div class="scanner-right">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkAutoScan" checked />
+            <span>Auto</span>
+          </label>
+          <label class="btn btn-ghost btn-sm upload-btn" title="Scan an image file">
+            Image
+            <input type="file" id="fileImageInput" accept="image/*" hidden />
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btnToggleCamera">Start Camera</button>
+        </div>
+      </div>
+
+      <!-- Camera Viewport (only shown when camera is active) -->
+      <div class="viewport-wrap" id="viewportWrap" hidden>
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" hidden></canvas>
+        <div class="scan-overlay">
+          <div class="scan-frame"><div class="scan-line" id="scanLine"></div></div>
+          <div class="scan-overlay-bar">
+            <span id="scanStatusText">Scanning…</span>
+            <button type="button" class="btn btn-sm btn-overlay" id="btnScanNow">Scan Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Investigations Toggle + Expandable Panel -->
+    <section class="inv-wrapper no-print">
+      <button type="button" class="btn-add-drug btn-inv-toggle" id="btnToggleInvPanel" aria-expanded="false">
+        + Add Investigation
+      </button>
+
+      <div class="card inv-card" id="invPanel" hidden>
+        <div class="section-head">
+          <h2>Investigations</h2>
+          <div class="inv-head-actions">
+            <button type="button" class="link-btn" id="btnClearLabs">Clear</button>
+            <button type="button" class="link-btn" id="btnCollapseInv">Done</button>
+          </div>
+        </div>
+
+        <div class="inv-panels">
+          <!-- FBC -->
+          <div class="inv-panel-row">
+            <div class="inv-panel-label">FBC</div>
+            <div class="inv-panel-fields cols-3">
+              <label class="inv-field">
+                <span>Hb <small>(g/dL)</small></span>
+                <input type="text" id="labHb" placeholder="e.g. 11.4" />
+              </label>
+              <label class="inv-field">
+                <span>WBC <small>(×10⁹/L)</small></span>
+                <input type="text" id="labWbc" placeholder="e.g. 7.2" />
+              </label>
+              <label class="inv-field">
+                <span>PLT <small>(×10⁹/L)</small></span>
+                <input type="text" id="labPlt" placeholder="e.g. 240" />
+              </label>
+            </div>
+          </div>
+
+          <!-- RFT -->
+          <div class="inv-panel-row">
+            <div class="inv-panel-label">RFT</div>
+            <div class="inv-panel-fields cols-2">
+              <label class="inv-field">
+                <span>SCr <small id="scrUnitHint">(mg/dL or µmol/L)</small></span>
+                <input type="text" id="labScr" placeholder="e.g. 1.1 or 110" />
+              </label>
+              <label class="inv-field">
+                <span>eGFR <small>(mL/min)</small></span>
+                <input type="text" id="labEgfr" placeholder="e.g. 68" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Lipid Profile -->
+          <div class="inv-panel-row">
+            <div class="inv-panel-label">Lipids</div>
+            <div class="inv-panel-fields cols-3">
+              <label class="inv-field">
+                <span>TC <small>(mg/dL)</small></span>
+                <input type="text" id="labTc" placeholder="e.g. 185" />
+              </label>
+              <label class="inv-field">
+                <span>LDL <small>(mg/dL)</small></span>
+                <input type="text" id="labLdl" placeholder="e.g. 110" />
+              </label>
+              <label class="inv-field">
+                <span>TG <small>(mg/dL)</small></span>
+                <input type="text" id="labTg" placeholder="e.g. 140" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other Investigations -->
+        <div class="other-inv-wrap">
+          <div class="other-inv-list" id="otherInvList"></div>
+          <button type="button" class="btn-add-inline" id="btnAddInv">+ Add Other (FBS, HbA1c, USS, etc.)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Investigation Summary Box (directly above Prescriptions, also printed) -->
+    <section class="card inv-summary-box" id="invSummaryBox">
+      <div class="inv-summary-head">
+        <span>Investigation Summary</span>
+        <button type="button" class="link-btn no-print" id="btnCopyLabs">Copy</button>
+      </div>
+      <div class="inv-summary-text" id="invSummaryText">No investigations entered.</div>
+    </section>
+
+    <!-- Duplicate Drug Class Warning Banner -->
+    <div class="warning-banner no-print" id="dupWarningBanner" hidden></div>
+
+    <!-- Prescriptions Section -->
+    <section class="rx-section">
+      <div class="section-head rx-section-head">
+        <h2>Prescriptions <span class="count-muted" id="drugCountBadge">(0)</span></h2>
+        <button type="button" class="link-btn no-print" id="btnCopyRxOnly">Copy Rx</button>
+      </div>
+      <div class="rx-list no-print" id="rxList"></div>
+      <button type="button" class="btn-add-drug no-print" id="btnAddDrug">+ Add Drug</button>
+
+      <!-- Print-Only Clean Prescriptions List -->
+      <div class="print-only print-rx-box" id="printRxBox"></div>
+    </section>
+
+    <!-- Bottom Action Bar: Print + Next Patient -->
+    <footer class="bottom-actions no-print">
+      <button type="button" class="btn btn-secondary" id="btnPrint">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Print</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnNextPatient">Next Patient →</button>
+    </footer>
+  </main>
+
+  <!-- Minimal Settings Modal -->
+  <div class="modal-backdrop no-print" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Conscript Settings</h3>
+        <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inputGeminiKey">Gemini API Key (Handwriting &amp; Lab Report AI)</label>
+          <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." autocomplete="off" />
+          <p class="help-text">Stored locally in your browser. Enables AI reading of handwritten drug charts, lab reports, and Sri Lankan brand lookup.</p>
+        </div>
+        <div class="form-group">
+          <label for="selectScanInterval">Auto-Scan Interval</label>
+          <select id="selectScanInterval">
+            <option value="2000">Every 2 seconds</option>
+            <option value="3000" selected>Every 3 seconds</option>
+            <option value="5000">Every 5 seconds</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <span class="help-text" id="customDrugStats">Saved custom drugs/brands: 0</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearKey">Clear Key</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSaveSettings">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+// Sri Lankan Brand-to-Generic Drug Formulary with Clinical Drug Classes
+// Used for autofill, brand (generic) display, and duplicate-class warnings.
+
+window.SL_DRUGS = [
+  // Diabetes
+  { generic: "Metformin", brands: ["Glucophage", "Diabex", "Obimet", "Glycomet", "Metfor", "Siofor"], doses: ["500 mg", "850 mg", "1 g"], defaultFreq: "BD", drugClass: "Biguanide" },
+  { generic: "Gliclazide", brands: ["Diamicron", "Diamicron MR", "Glizid", "Gliclaz", "Reclide"], doses: ["30 mg MR", "60 mg MR", "80 mg"], defaultFreq: "OD", drugClass: "Sulfonylurea" },
+  { generic: "Glimepiride", brands: ["Amaryl", "Glimer", "Glimy", "Azulix"], doses: ["1 mg", "2 mg", "3 mg", "4 mg"], defaultFreq: "OD", drugClass: "Sulfonylurea" },
+  { generic: "Sitagliptin", brands: ["Januvia", "Sitaglip", "Istavel", "Zita"], doses: ["25 mg", "50 mg", "100 mg"], defaultFreq: "OD", drugClass: "DPP-4 Inhibitor" },
+  { generic: "Sitagliptin + Metformin", brands: ["Janumet", "Janumet XR", "Istamet"], doses: ["50/500 mg", "50/1000 mg"], defaultFreq: "BD", drugClass: "DPP-4 + Biguanide" },
+  { generic: "Vildagliptin", brands: ["Galvus", "Zomelis", "Vildaglip"], doses: ["50 mg"], defaultFreq: "BD", drugClass: "DPP-4 Inhibitor" },
+  { generic: "Vildagliptin + Metformin", brands: ["Galvus Met", "Zomelis Met"], doses: ["50/500 mg", "50/850 mg", "50/1000 mg"], defaultFreq: "BD", drugClass: "DPP-4 + Biguanide" },
+  { generic: "Empagliflozin", brands: ["Jardiance", "Empaglip", "Gibtulio"], doses: ["10 mg", "25 mg"], defaultFreq: "MANE", drugClass: "SGLT2 Inhibitor" },
+  { generic: "Dapagliflozin", brands: ["Forxiga", "Dapaglip", "Oxra", "Udapa"], doses: ["5 mg", "10 mg"], defaultFreq: "MANE", drugClass: "SGLT2 Inhibitor" },
+  { generic: "Pioglitazone", brands: ["Actos", "Pioz", "Pioglar"], doses: ["15 mg", "30 mg"], defaultFreq: "OD", drugClass: "Thiazolidinedione" },
+  { generic: "Insulin Soluble", brands: ["Actrapid", "Humulin R", "Insugen R"], doses: ["10 IU", "12 IU", "16 IU", "20 IU"], defaultFreq: "TDS", drugClass: "Short-acting Insulin" },
+  { generic: "Insulin Biphasic 30/70", brands: ["Mixtard", "Mixtard 30", "Humulin 70/30", "Insugen 30/70"], doses: ["10 IU", "14 IU", "20 IU", "24 IU"], defaultFreq: "BD", drugClass: "Premixed Insulin" },
+  { generic: "Insulin Aspart Biphasic", brands: ["NovoMix 30", "NovoMix"], doses: ["12 IU", "16 IU", "20 IU"], defaultFreq: "BD", drugClass: "Premixed Insulin" },
+  { generic: "Insulin Glargine", brands: ["Lantus", "Basalog", "Toujeo", "Glaritus"], doses: ["10 IU", "16 IU", "20 IU", "24 IU"], defaultFreq: "NOCTE", drugClass: "Basal Insulin" },
+
+  // Thyroid
+  { generic: "Levothyroxine", brands: ["Eltroxin", "Thyronorm", "Thyrox", "Euthyrox"], doses: ["25 mcg", "50 mcg", "75 mcg", "100 mcg"], defaultFreq: "MANE", drugClass: "Thyroid Hormone" },
+  { generic: "Carbimazole", brands: ["Neomercazole", "Neo-Mercazole", "Thyrocab"], doses: ["5 mg", "10 mg", "20 mg"], defaultFreq: "BD", drugClass: "Antithyroid" },
+
+  // Lipids
+  { generic: "Atorvastatin", brands: ["Lipitor", "Atorva", "Storvas", "Atorlip", "Torvast"], doses: ["10 mg", "20 mg", "40 mg", "80 mg"], defaultFreq: "NOCTE", drugClass: "Statin" },
+  { generic: "Rosuvastatin", brands: ["Crestor", "Rosuvas", "Rozavel", "Rosulip"], doses: ["5 mg", "10 mg", "20 mg", "40 mg"], defaultFreq: "NOCTE", drugClass: "Statin" },
+  { generic: "Simvastatin", brands: ["Zocor", "Simvor", "Simcard"], doses: ["10 mg", "20 mg", "40 mg"], defaultFreq: "NOCTE", drugClass: "Statin" },
+  { generic: "Fenofibrate", brands: ["Lipanthyl", "Fenolip", "Stanlip"], doses: ["145 mg", "160 mg", "200 mg"], defaultFreq: "NOCTE", drugClass: "Fibrate" },
+
+  // Cardiovascular / Antihypertensives
+  { generic: "Amlodipine", brands: ["Norvasc", "Amlopin", "Amlocard", "Amlong", "Stamlo"], doses: ["2.5 mg", "5 mg", "10 mg"], defaultFreq: "OD", drugClass: "Calcium Channel Blocker" },
+  { generic: "Nifedipine SR", brands: ["Adalat", "Adalat LA", "Nicardia", "Calcigard"], doses: ["10 mg", "20 mg", "30 mg"], defaultFreq: "BD", drugClass: "Calcium Channel Blocker" },
+  { generic: "Losartan", brands: ["Cozaar", "Losacar", "Losar", "Repace", "Tozaar"], doses: ["25 mg", "50 mg", "100 mg"], defaultFreq: "OD", drugClass: "ARB" },
+  { generic: "Telmisartan", brands: ["Micardis", "Telma", "Telmikind", "Telsar"], doses: ["20 mg", "40 mg", "80 mg"], defaultFreq: "OD", drugClass: "ARB" },
+  { generic: "Valsartan", brands: ["Diovan", "Valzaar"], doses: ["40 mg", "80 mg", "160 mg"], defaultFreq: "OD", drugClass: "ARB" },
+  { generic: "Enalapril", brands: ["Renitec", "Envas", "Enam", "Vasotec"], doses: ["2.5 mg", "5 mg", "10 mg", "20 mg"], defaultFreq: "BD", drugClass: "ACE Inhibitor" },
+  { generic: "Lisinopril", brands: ["Zestril", "Lisopril", "Listril", "Prinivil"], doses: ["2.5 mg", "5 mg", "10 mg", "20 mg"], defaultFreq: "OD", drugClass: "ACE Inhibitor" },
+  { generic: "Perindopril", brands: ["Coversyl", "Perin", "Coversyl Plus"], doses: ["2 mg", "4 mg", "5 mg", "8 mg", "10 mg"], defaultFreq: "MANE", drugClass: "ACE Inhibitor" },
+  { generic: "Ramipril", brands: ["Tritace", "Cardace", "Ramistar"], doses: ["1.25 mg", "2.5 mg", "5 mg", "10 mg"], defaultFreq: "OD", drugClass: "ACE Inhibitor" },
+  { generic: "Bisoprolol", brands: ["Concor", "Bisoheart", "Concor Cor", "Corbis"], doses: ["1.25 mg", "2.5 mg", "5 mg", "10 mg"], defaultFreq: "OD", drugClass: "Beta-blocker" },
+  { generic: "Carvedilol", brands: ["Coreg", "Carloc", "Cardivas", "Carca"], doses: ["3.125 mg", "6.25 mg", "12.5 mg", "25 mg"], defaultFreq: "BD", drugClass: "Beta-blocker" },
+  { generic: "Metoprolol", brands: ["Betaloc", "Metolar", "Seloken", "Lopresor"], doses: ["25 mg", "50 mg", "100 mg"], defaultFreq: "OD", drugClass: "Beta-blocker" },
+  { generic: "Atenolol", brands: ["Tenormin", "Aten", "Betacard"], doses: ["25 mg", "50 mg", "100 mg"], defaultFreq: "OD", drugClass: "Beta-blocker" },
+  { generic: "Nebivolol", brands: ["Nebilet", "Nebicard", "Nodon"], doses: ["2.5 mg", "5 mg"], defaultFreq: "OD", drugClass: "Beta-blocker" },
+  { generic: "Furosemide", brands: ["Lasix", "Frusenex", "Frusemide"], doses: ["20 mg", "40 mg", "80 mg"], defaultFreq: "MANE", drugClass: "Loop Diuretic" },
+  { generic: "Spironolactone", brands: ["Aldactone", "Spiromide"], doses: ["12.5 mg", "25 mg", "50 mg"], defaultFreq: "MANE", drugClass: "K-Sparing Diuretic" },
+  { generic: "Hydrochlorothiazide", brands: ["Esidrex", "Aquazide", "HCTZ"], doses: ["12.5 mg", "25 mg"], defaultFreq: "MANE", drugClass: "Thiazide Diuretic" },
+  { generic: "Indapamide", brands: ["Natrilix", "Natrilix SR", "Indicontin"], doses: ["1.5 mg SR", "2.5 mg"], defaultFreq: "MANE", drugClass: "Thiazide-like Diuretic" },
+  { generic: "Digoxin", brands: ["Lanoxin", "Dixit"], doses: ["62.5 mcg", "125 mcg", "250 mcg"], defaultFreq: "OD", drugClass: "Cardiac Glycoside" },
+  { generic: "Isosorbide Mononitrate", brands: ["Imdur", "Monotrate", "Ismo", "ISMN"], doses: ["20 mg", "30 mg", "60 mg"], defaultFreq: "OD", drugClass: "Nitrate" },
+  { generic: "Isosorbide Dinitrate", brands: ["Isordil", "Sorbitrate", "ISDN"], doses: ["5 mg", "10 mg", "20 mg"], defaultFreq: "TDS", drugClass: "Nitrate" },
+  { generic: "Glyceryl Trinitrate", brands: ["GTN", "Angised", "Nitrolingual"], doses: ["0.5 mg SL", "2.6 mg", "6.4 mg"], defaultFreq: "PRN", drugClass: "Nitrate" },
+  { generic: "Trimetazidine", brands: ["Vastarel", "Vastarel MR", "Flavedon"], doses: ["20 mg", "35 mg MR"], defaultFreq: "BD", drugClass: "Antianginal" },
+  { generic: "Prazosin", brands: ["Minipress", "Minipress XL", "Prazopress"], doses: ["1 mg", "2.5 mg", "5 mg"], defaultFreq: "BD", drugClass: "Alpha-blocker" },
+  { generic: "Methyldopa", brands: ["Aldomet", "Alphadopa"], doses: ["250 mg", "500 mg"], defaultFreq: "TDS", drugClass: "Central Alpha-agonist" },
+
+  // Antiplatelets & Anticoagulants
+  { generic: "Aspirin", brands: ["Ecosprin", "Disprin", "Loprin", "Aspro", "Cardiprin"], doses: ["75 mg", "100 mg", "150 mg", "300 mg"], defaultFreq: "OD", drugClass: "Antiplatelet" },
+  { generic: "Clopidogrel", brands: ["Plavix", "Clopivas", "Clopilet", "Deplatt", "Noklot"], doses: ["75 mg", "300 mg"], defaultFreq: "OD", drugClass: "Antiplatelet" },
+  { generic: "Ticagrelor", brands: ["Brilinta", "Brilique", "Axcer"], doses: ["60 mg", "90 mg"], defaultFreq: "BD", drugClass: "Antiplatelet" },
+  { generic: "Warfarin", brands: ["Warf", "Coumadin", "Marevan"], doses: ["1 mg", "2 mg", "3 mg", "5 mg"], defaultFreq: "NOCTE", drugClass: "Vitamin K Antagonist" },
+  { generic: "Rivaroxaban", brands: ["Xarelto", "Xaroban", "Rivarox"], doses: ["10 mg", "15 mg", "20 mg"], defaultFreq: "OD", drugClass: "DOAC" },
+  { generic: "Apixaban", brands: ["Eliquis", "Apigat"], doses: ["2.5 mg", "5 mg"], defaultFreq: "BD", drugClass: "DOAC" },
+  { generic: "Dabigatran", brands: ["Pradaxa", "Dabigza"], doses: ["110 mg", "150 mg"], defaultFreq: "BD", drugClass: "DOAC" },
+  { generic: "Enoxaparin", brands: ["Clexane", "Lovenox", "Lonopin"], doses: ["40 mg SC", "60 mg SC"], defaultFreq: "OD", drugClass: "LMWH" },
+
+  // GI
+  { generic: "Omeprazole", brands: ["Omez", "Losec", "Prilosec", "Omepril", "Omecap"], doses: ["20 mg", "40 mg"], defaultFreq: "MANE", drugClass: "PPI" },
+  { generic: "Esomeprazole", brands: ["Nexium", "Nexpro", "Esomac", "Sompraz"], doses: ["20 mg", "40 mg"], defaultFreq: "MANE", drugClass: "PPI" },
+  { generic: "Pantoprazole", brands: ["Pantocid", "Controloc", "Pan", "Pantop", "Pantodac"], doses: ["20 mg", "40 mg"], defaultFreq: "MANE", drugClass: "PPI" },
+  { generic: "Rabeprazole", brands: ["Pariet", "Razo", "Rablet", "Rabicip"], doses: ["10 mg", "20 mg"], defaultFreq: "MANE", drugClass: "PPI" },
+  { generic: "Famotidine", brands: ["Famocid", "Pepcid", "Topcid"], doses: ["20 mg", "40 mg"], defaultFreq: "BD", drugClass: "H2 Blocker" },
+  { generic: "Domperidone", brands: ["Motilium", "Domstal", "Vomistop"], doses: ["10 mg"], defaultFreq: "TDS", drugClass: "Prokinetic" },
+  { generic: "Metoclopramide", brands: ["Maxolon", "Perinorm", "Reglan"], doses: ["10 mg"], defaultFreq: "TDS", drugClass: "Prokinetic" },
+  { generic: "Ondansetron", brands: ["Zofran", "Emeset", "Vomikind"], doses: ["4 mg", "8 mg"], defaultFreq: "TDS", drugClass: "5-HT3 Antagonist" },
+  { generic: "Hyoscine Butylbromide", brands: ["Buscopan", "Hyospan"], doses: ["10 mg", "20 mg"], defaultFreq: "TDS", drugClass: "Antispasmodic" },
+  { generic: "Lactulose", brands: ["Duphalac", "Looz", "Livoluk"], doses: ["10 ml", "15 ml", "20 ml"], defaultFreq: "NOCTE", drugClass: "Osmotic Laxative" },
+  { generic: "Bisacodyl", brands: ["Dulcolax", "Conlax"], doses: ["5 mg", "10 mg"], defaultFreq: "NOCTE", drugClass: "Stimulant Laxative" },
+  { generic: "Alginate / Antacid", brands: ["Gaviscon", "Digene", "Gelusil"], doses: ["10 ml", "15 ml"], defaultFreq: "TDS", drugClass: "Antacid" },
+  { generic: "Ursodeoxycholic Acid", brands: ["Ursofalk", "Udiliv", "Ursocol"], doses: ["150 mg", "300 mg"], defaultFreq: "BD", drugClass: "Bile Acid" },
+
+  // Antibiotics
+  { generic: "Co-amoxiclav", brands: ["Augmentin", "Clavamox", "Moxclav", "Clavam", "Co-Amox"], doses: ["375 mg", "625 mg", "1 g"], defaultFreq: "TDS", drugClass: "Penicillin" },
+  { generic: "Amoxicillin", brands: ["Amoxil", "Mox", "Novamox"], doses: ["250 mg", "500 mg"], defaultFreq: "TDS", drugClass: "Penicillin" },
+  { generic: "Azithromycin", brands: ["Zithromax", "Azithro", "Azee", "Azibact"], doses: ["250 mg", "500 mg"], defaultFreq: "OD", drugClass: "Macrolide" },
+  { generic: "Clarithromycin", brands: ["Klacid", "Claribid", "Clariwin"], doses: ["250 mg", "500 mg"], defaultFreq: "BD", drugClass: "Macrolide" },
+  { generic: "Ciprofloxacin", brands: ["Ciproxin", "Cifran", "Ciplox", "Cipro"], doses: ["250 mg", "500 mg", "750 mg"], defaultFreq: "BD", drugClass: "Fluoroquinolone" },
+  { generic: "Levofloxacin", brands: ["Tavanic", "Levoflox", "Levomac", "Glevo"], doses: ["250 mg", "500 mg", "750 mg"], defaultFreq: "OD", drugClass: "Fluoroquinolone" },
+  { generic: "Cefuroxime", brands: ["Zinnat", "Ceftum", "Supacef"], doses: ["250 mg", "500 mg"], defaultFreq: "BD", drugClass: "Cephalosporin" },
+  { generic: "Cefixime", brands: ["Suprax", "Taxim-O", "Zifi", "Cefspan"], doses: ["200 mg", "400 mg"], defaultFreq: "BD", drugClass: "Cephalosporin" },
+  { generic: "Cephalexin", brands: ["Keflex", "Phexin", "Sporidex"], doses: ["250 mg", "500 mg"], defaultFreq: "QDS", drugClass: "Cephalosporin" },
+  { generic: "Metronidazole", brands: ["Flagyl", "Metrogyl"], doses: ["200 mg", "400 mg", "500 mg"], defaultFreq: "TDS", drugClass: "Nitroimidazole" },
+  { generic: "Doxycycline", brands: ["Vibramycin", "Doxy", "Doxt"], doses: ["100 mg"], defaultFreq: "BD", drugClass: "Tetracycline" },
+  { generic: "Co-trimoxazole", brands: ["Septrin", "Bactrim"], doses: ["480 mg", "960 mg"], defaultFreq: "BD", drugClass: "Sulfonamide" },
+  { generic: "Nitrofurantoin", brands: ["Macrobid", "Furadantin", "Niftas"], doses: ["50 mg", "100 mg"], defaultFreq: "BD", drugClass: "Urinary Antiseptic" },
+  { generic: "Fluconazole", brands: ["Diflucan", "Forcan", "Zocon"], doses: ["50 mg", "150 mg", "200 mg"], defaultFreq: "OD", drugClass: "Azole Antifungal" },
+
+  // Respiratory & Allergy
+  { generic: "Salbutamol", brands: ["Ventolin", "Asthalin", "Salbair"], doses: ["2 puffs", "2 mg", "4 mg"], defaultFreq: "PRN", drugClass: "SABA Bronchodilator" },
+  { generic: "Salmeterol + Fluticasone", brands: ["Seretide", "Seroflo"], doses: ["25/125 mcg 2 puffs", "25/250 mcg 2 puffs", "50/250 Accuhaler"], defaultFreq: "BD", drugClass: "ICS + LABA" },
+  { generic: "Budesonide + Formoterol", brands: ["Symbicort", "Foracort", "Budamate"], doses: ["160/4.5 mcg 1 puff", "200/6 mcg 2 puffs"], defaultFreq: "BD", drugClass: "ICS + LABA" },
+  { generic: "Budesonide", brands: ["Pulmicort", "Budecort"], doses: ["200 mcg 2 puffs", "400 mcg"], defaultFreq: "BD", drugClass: "Inhaled Corticosteroid" },
+  { generic: "Beclomethasone", brands: ["Becotide", "Beclate"], doses: ["100 mcg 2 puffs", "200 mcg 2 puffs"], defaultFreq: "BD", drugClass: "Inhaled Corticosteroid" },
+  { generic: "Tiotropium", brands: ["Spiriva", "Tiova"], doses: ["18 mcg 1 cap inh", "2.5 mcg 2 puffs"], defaultFreq: "OD", drugClass: "LAMA Bronchodilator" },
+  { generic: "Montelukast", brands: ["Singulair", "Montair", "Montek", "Romilast"], doses: ["4 mg", "5 mg", "10 mg"], defaultFreq: "NOCTE", drugClass: "LTRA" },
+  { generic: "Fluticasone Nasal Spray", brands: ["Avamys", "Flixonase", "Flomist"], doses: ["2 sprays each nostril"], defaultFreq: "OD", drugClass: "Intranasal Steroid" },
+  { generic: "Cetirizine", brands: ["Zyrtec", "Cetrizet", "Cetzine", "Alerid"], doses: ["10 mg"], defaultFreq: "NOCTE", drugClass: "Antihistamine" },
+  { generic: "Levocetirizine", brands: ["Xyzal", "Levocet", "Teczine"], doses: ["5 mg"], defaultFreq: "NOCTE", drugClass: "Antihistamine" },
+  { generic: "Fexofenadine", brands: ["Allegra", "Telfast", "Fexo"], doses: ["60 mg", "120 mg", "180 mg"], defaultFreq: "OD", drugClass: "Antihistamine" },
+  { generic: "Loratadine", brands: ["Claritin", "Lorfast", "Lormeg"], doses: ["10 mg"], defaultFreq: "OD", drugClass: "Antihistamine" },
+  { generic: "Chlorpheniramine", brands: ["Piriton", "CPM"], doses: ["4 mg"], defaultFreq: "TDS", drugClass: "Antihistamine" },
+
+  // Pain, Rheumatology & Steroids
+  { generic: "Paracetamol", brands: ["Panadol", "Calpol", "Dolo", "Pmol", "Pacemol"], doses: ["500 mg", "1 g"], defaultFreq: "TDS", drugClass: "Analgesic" },
+  { generic: "Ibuprofen", brands: ["Brufen", "Nurofen", "Ibugesic"], doses: ["200 mg", "400 mg"], defaultFreq: "TDS", drugClass: "NSAID" },
+  { generic: "Diclofenac Sodium", brands: ["Voltaren", "Dicloran", "Voveran", "Diclo"], doses: ["25 mg", "50 mg", "75 mg SR", "100 mg SR"], defaultFreq: "BD", drugClass: "NSAID" },
+  { generic: "Etoricoxib", brands: ["Arcoxia", "Nucoxia", "Etoshine"], doses: ["60 mg", "90 mg", "120 mg"], defaultFreq: "OD", drugClass: "NSAID (COX-2)" },
+  { generic: "Celecoxib", brands: ["Celebrex", "Celact", "Zycel"], doses: ["100 mg", "200 mg"], defaultFreq: "BD", drugClass: "NSAID (COX-2)" },
+  { generic: "Mefenamic Acid", brands: ["Ponstan", "Meftal"], doses: ["250 mg", "500 mg"], defaultFreq: "TDS", drugClass: "NSAID" },
+  { generic: "Tramadol", brands: ["Tramal", "Ultracet", "Domadol"], doses: ["50 mg", "100 mg"], defaultFreq: "TDS", drugClass: "Opioid Analgesic" },
+  { generic: "Prednisolone", brands: ["Deltacortril", "Wysolone", "Pred", "Omnacortil"], doses: ["5 mg", "10 mg", "20 mg", "30 mg", "40 mg"], defaultFreq: "MANE", drugClass: "Systemic Steroid" },
+  { generic: "Allopurinol", brands: ["Zyloric", "Zyloprim", "Alloric"], doses: ["100 mg", "300 mg"], defaultFreq: "OD", drugClass: "Xanthine Oxidase Inhibitor" },
+  { generic: "Febuxostat", brands: ["Feburic", "Febutaz", "Zurig"], doses: ["40 mg", "80 mg"], defaultFreq: "OD", drugClass: "Xanthine Oxidase Inhibitor" },
+  { generic: "Colchicine", brands: ["Colcrys", "Zycolchin"], doses: ["0.5 mg", "500 mcg"], defaultFreq: "BD", drugClass: "Antigout" },
+  { generic: "Methotrexate", brands: ["Folitrax", "Trexall", "MTX"], doses: ["7.5 mg", "10 mg", "15 mg", "20 mg"], defaultFreq: "Weekly", drugClass: "DMARD" },
+  { generic: "Hydroxychloroquine", brands: ["Plaquenil", "HCQS", "Zyq"], doses: ["200 mg", "400 mg"], defaultFreq: "OD", drugClass: "DMARD" },
+
+  // Neurology & Psychiatry
+  { generic: "Pregabalin", brands: ["Lyrica", "Pregab", "Pregalin", "Maxgalin"], doses: ["25 mg", "50 mg", "75 mg", "150 mg"], defaultFreq: "NOCTE", drugClass: "Gabapentinoid" },
+  { generic: "Gabapentin", brands: ["Neurontin", "Gabantin", "Gabapin"], doses: ["100 mg", "300 mg", "400 mg"], defaultFreq: "NOCTE", drugClass: "Gabapentinoid" },
+  { generic: "Carbamazepine", brands: ["Tegretol", "Zen Retard", "Mazetol"], doses: ["100 mg", "200 mg", "400 mg"], defaultFreq: "BD", drugClass: "Anticonvulsant" },
+  { generic: "Sodium Valproate", brands: ["Epilim", "Valparin", "Encorate"], doses: ["200 mg", "300 mg", "500 mg"], defaultFreq: "BD", drugClass: "Anticonvulsant" },
+  { generic: "Levetiracetam", brands: ["Keppra", "Levipil", "Levera"], doses: ["250 mg", "500 mg", "750 mg", "1 g"], defaultFreq: "BD", drugClass: "Anticonvulsant" },
+  { generic: "Phenytoin", brands: ["Epanutin", "Dilantin", "Eptoin"], doses: ["50 mg", "100 mg"], defaultFreq: "TDS", drugClass: "Anticonvulsant" },
+  { generic: "Levodopa + Carbidopa", brands: ["Sinemet", "Syndopa", "Tidomet"], doses: ["100/25 mg", "250/25 mg"], defaultFreq: "TDS", drugClass: "Dopaminergic" },
+  { generic: "Betahistine", brands: ["Betaserc", "Vertin", "Stugeron"], doses: ["8 mg", "16 mg", "24 mg"], defaultFreq: "TDS", drugClass: "Antivertigo" },
+  { generic: "Prochlorperazine", brands: ["Stemetil"], doses: ["5 mg"], defaultFreq: "TDS", drugClass: "Antivertigo" },
+  { generic: "Amitriptyline", brands: ["Tryptomer", "Sarotena", "Elavil"], doses: ["10 mg", "25 mg", "50 mg"], defaultFreq: "NOCTE", drugClass: "TCA" },
+  { generic: "Escitalopram", brands: ["Cipralex", "Lexapro", "Nexito", "Feliz S"], doses: ["5 mg", "10 mg", "20 mg"], defaultFreq: "MANE", drugClass: "SSRI" },
+  { generic: "Sertraline", brands: ["Zoloft", "Serlift", "Daxid"], doses: ["25 mg", "50 mg", "100 mg"], defaultFreq: "MANE", drugClass: "SSRI" },
+  { generic: "Fluoxetine", brands: ["Prozac", "Fluox", "Fludac"], doses: ["20 mg", "40 mg"], defaultFreq: "MANE", drugClass: "SSRI" },
+  { generic: "Risperidone", brands: ["Risperdal", "Sizodon", "Rispond"], doses: ["1 mg", "2 mg", "4 mg"], defaultFreq: "NOCTE", drugClass: "Atypical Antipsychotic" },
+  { generic: "Quetiapine", brands: ["Seroquel", "Qutipin", "Seroquin"], doses: ["25 mg", "50 mg", "100 mg", "200 mg"], defaultFreq: "NOCTE", drugClass: "Atypical Antipsychotic" },
+  { generic: "Alprazolam", brands: ["Xanax", "Alprax", "Restyl"], doses: ["0.25 mg", "0.5 mg"], defaultFreq: "NOCTE", drugClass: "Benzodiazepine" },
+  { generic: "Zolpidem", brands: ["Stilnox", "Zolfresh", "Nitrest"], doses: ["5 mg", "10 mg"], defaultFreq: "NOCTE", drugClass: "Z-drug Hypnotic" },
+
+  // Urology & Supplements
+  { generic: "Tamsulosin", brands: ["Flomax", "Urimax", "Veltam", "Tamlo"], doses: ["0.4 mg"], defaultFreq: "NOCTE", drugClass: "Alpha-blocker (Uro)" },
+  { generic: "Finasteride", brands: ["Proscar", "Finpecia", "Fincar"], doses: ["5 mg"], defaultFreq: "OD", drugClass: "5-ARI" },
+  { generic: "Ferrous + Folic Acid", brands: ["Fefol", "Ferrograd", "Autrin", "Fersolate"], doses: ["1 tab", "200 mg"], defaultFreq: "OD", drugClass: "Iron Supplement" },
+  { generic: "Folic Acid", brands: ["Folitab", "Folvite"], doses: ["5 mg"], defaultFreq: "OD", drugClass: "Vitamin" },
+  { generic: "Calcium + Vit D3", brands: ["Caltrate", "Shelcal", "Calcimax", "Ostocalcium"], doses: ["500 mg", "600 mg", "1 tab"], defaultFreq: "OD", drugClass: "Calcium Supplement" },
+  { generic: "Vitamin B Complex", brands: ["Neurobion", "Becosules", "Polybion"], doses: ["1 tab"], defaultFreq: "OD", drugClass: "Vitamin" },
+  { generic: "Vitamin D3", brands: ["D-Rise", "Calcirol", "Uprise-D3"], doses: ["1000 IU", "2000 IU", "60000 IU"], defaultFreq: "Weekly", drugClass: "Vitamin D" }
+];
+
+window.SL_FREQUENCIES = [
+  { code: "OD", label: "OD" },
+  { code: "BD", label: "BD" },
+  { code: "TDS", label: "TDS" },
+  { code: "QDS", label: "QDS" },
+  { code: "NOCTE", label: "NOCTE" },
+  { code: "MANE", label: "MANE" },
+  { code: "PRN", label: "PRN" },
+  { code: "EOD", label: "EOD" },
+  { code: "Weekly", label: "Weekly" },
+  { code: "STAT", label: "STAT" }
+];
+
+window.SL_INVESTIGATIONS = [
+  "FBS",
+  "PPBS",
+  "RBS",
+  "HbA1c",
+  "Blood Urea",
+  "Uric Acid",
+  "LFT",
+  "AST (SGOT)",
+  "ALT (SGPT)",
+  "ALP",
+  "Total Bilirubin",
+  "Albumin",
+  "Na+",
+  "K+",
+  "Ca2+",
+  "TSH",
+  "Free T4",
+  "CRP",
+  "ESR",
+  "UFR",
+  "Urine Culture",
+  "USS Abdomen",
+  "USS KUB",
+  "CXR",
+  "ECG",
+  "2D Echo",
+  "Troponin I",
+  "D-Dimer",
+  "INR",
+  "Ferritin",
+  "Vitamin D",
+  "PSA"
+];
+
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  const STORAGE = {
+    GEMINI_KEY: "clinicrx_gemini_key",
+    SCAN_INTERVAL: "clinicrx_scan_interval",
+    PATIENT_NUM: "clinicrx_patient_num",
+    CUSTOM_DRUGS: "clinicrx_custom_drugs",
+    CUSTOM_LABS: "clinicrx_custom_labs",
+    PATIENTS: "conscript_patients"
+  };
+
+  function loadJsonArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function loadPatientsMap() {
+    try {
+      const raw = localStorage.getItem(STORAGE.PATIENTS);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" ? obj : {};
+    } catch {
+      return {};
+    }
+  }
+
+  const state = {
+    patientNumber: parseInt(localStorage.getItem(STORAGE.PATIENT_NUM) || "1", 10),
+    geminiKey: localStorage.getItem(STORAGE.GEMINI_KEY) || "",
+    scanIntervalMs: parseInt(localStorage.getItem(STORAGE.SCAN_INTERVAL) || "3000", 10),
+    customDrugs: loadJsonArray(STORAGE.CUSTOM_DRUGS),
+    customLabs: loadJsonArray(STORAGE.CUSTOM_LABS),
+    patients: loadPatientsMap(),
+    cameraActive: false,
+    stream: null,
+    autoScanTimer: null,
+    isScanning: false,
+    labs: { hb: "", wbc: "", plt: "", scr: "", egfr: "", tc: "", ldl: "", tg: "" },
+    otherLabs: [],
+    rows: []
+  };
+
+  let rowCounter = 0;
+  let invCounter = 0;
+
+  const el = {
+    patientNumber: document.getElementById("patientNumber"),
+    btnPrevPatient: document.getElementById("btnPrevPatient"),
+    btnSettings: document.getElementById("btnSettings"),
+    btnNextPatient: document.getElementById("btnNextPatient"),
+    btnPrint: document.getElementById("btnPrint"),
+    btnCopyAll: document.getElementById("btnCopyAll"),
+    selectScanMode: document.getElementById("selectScanMode"),
+    chkAutoScan: document.getElementById("chkAutoScan"),
+    fileImageInput: document.getElementById("fileImageInput"),
+    btnToggleCamera: document.getElementById("btnToggleCamera"),
+    liveDot: document.getElementById("liveDot"),
+    viewportWrap: document.getElementById("viewportWrap"),
+    cameraVideo: document.getElementById("cameraVideo"),
+    captureCanvas: document.getElementById("captureCanvas"),
+    scanLine: document.getElementById("scanLine"),
+    scanStatusText: document.getElementById("scanStatusText"),
+    btnScanNow: document.getElementById("btnScanNow"),
+    labHb: document.getElementById("labHb"),
+    labWbc: document.getElementById("labWbc"),
+    labPlt: document.getElementById("labPlt"),
+    labScr: document.getElementById("labScr"),
+    scrUnitHint: document.getElementById("scrUnitHint"),
+    labEgfr: document.getElementById("labEgfr"),
+    labTc: document.getElementById("labTc"),
+    labLdl: document.getElementById("labLdl"),
+    labTg: document.getElementById("labTg"),
+    otherInvList: document.getElementById("otherInvList"),
+    btnToggleInvPanel: document.getElementById("btnToggleInvPanel"),
+    invPanel: document.getElementById("invPanel"),
+    btnCollapseInv: document.getElementById("btnCollapseInv"),
+    btnAddInv: document.getElementById("btnAddInv"),
+    btnClearLabs: document.getElementById("btnClearLabs"),
+    btnCopyLabs: document.getElementById("btnCopyLabs"),
+    invSummaryText: document.getElementById("invSummaryText"),
+    dupWarningBanner: document.getElementById("dupWarningBanner"),
+    drugCountBadge: document.getElementById("drugCountBadge"),
+    btnCopyRxOnly: document.getElementById("btnCopyRxOnly"),
+    rxList: document.getElementById("rxList"),
+    btnAddDrug: document.getElementById("btnAddDrug"),
+    printPatientNum: document.getElementById("printPatientNum"),
+    printDate: document.getElementById("printDate"),
+    printRxBox: document.getElementById("printRxBox"),
+    settingsModal: document.getElementById("settingsModal"),
+    btnCloseSettings: document.getElementById("btnCloseSettings"),
+    inputGeminiKey: document.getElementById("inputGeminiKey"),
+    selectScanInterval: document.getElementById("selectScanInterval"),
+    customDrugStats: document.getElementById("customDrugStats"),
+    btnSaveSettings: document.getElementById("btnSaveSettings"),
+    btnClearKey: document.getElementById("btnClearKey"),
+    toast: document.getElementById("toast")
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2400);
+  }
+
+  function norm(str) {
+    return (str || "").toLowerCase().replace(/[^a-z0-9+/\s.-]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function getAllDrugs() {
+    return [...state.customDrugs, ...window.SL_DRUGS];
+  }
+
+  // Save newly discovered brand or manually entered drug for faster offline recall
+  function saveCustomDrug({ generic, brand, dose, frequency, drugClass }) {
+    const gen = (generic || "").trim();
+    const br = (brand || "").trim();
+    if (!gen && !br) return;
+
+    const all = getAllDrugs();
+    const existingBuiltin = all.find(
+      (d) => norm(d.generic) === norm(gen) || (br && d.brands.some((b) => norm(b) === norm(br)))
+    );
+    if (existingBuiltin) {
+      // If it's a new brand for an existing generic, store an override in customDrugs
+      if (br && !existingBuiltin.brands.some((b) => norm(b) === norm(br))) {
+        const customIdx = state.customDrugs.findIndex((d) => norm(d.generic) === norm(existingBuiltin.generic));
+        if (customIdx >= 0) {
+          state.customDrugs[customIdx].brands.push(br);
+        } else {
+          state.customDrugs.unshift({
+            generic: existingBuiltin.generic,
+            brands: [br, ...existingBuiltin.brands],
+            doses: existingBuiltin.doses,
+            defaultFreq: existingBuiltin.defaultFreq,
+            drugClass: existingBuiltin.drugClass
+          });
+        }
+        localStorage.setItem(STORAGE.CUSTOM_DRUGS, JSON.stringify(state.customDrugs));
+      }
+      return;
+    }
+
+    state.customDrugs.unshift({
+      generic: gen || br,
+      brands: br && norm(br) !== norm(gen) ? [br] : [],
+      doses: dose ? [dose] : [],
+      defaultFreq: frequency || "OD",
+      drugClass: drugClass || ""
+    });
+    localStorage.setItem(STORAGE.CUSTOM_DRUGS, JSON.stringify(state.customDrugs));
+  }
+
+  // Format display: "Brand (Generic)" if brand is mentioned, else "Generic"
+  function formatDrugDisplay(brand, generic) {
+    const b = (brand || "").trim();
+    const g = (generic || "").trim();
+    if (b && g && norm(b) !== norm(g)) {
+      return `${b} (${g})`;
+    }
+    return g || b;
+  }
+
+  function resolveDrugLocal(query) {
+    const q = norm(query);
+    if (!q || q.length < 2) return null;
+
+    // Strip "Brand (Generic)" if already formatted
+    const parenMatch = (query || "").match(/^(.+?)\s*\((.+?)\)$/);
+    const cleanQ = parenMatch ? norm(parenMatch[1]) : q;
+
+    const all = getAllDrugs();
+    for (const item of all) {
+      if (norm(item.generic) === cleanQ) {
+        return { entry: item, matchedBrand: null, exact: true };
+      }
+      for (const b of item.brands) {
+        if (norm(b) === cleanQ) {
+          return { entry: item, matchedBrand: b, exact: true };
+        }
+      }
+    }
+    for (const item of all) {
+      if (norm(item.generic).startsWith(cleanQ)) {
+        return { entry: item, matchedBrand: null, exact: false };
+      }
+      for (const b of item.brands) {
+        if (norm(b).startsWith(cleanQ)) {
+          return { entry: item, matchedBrand: b, exact: false };
+        }
+      }
+    }
+    return null;
+  }
+
+  function searchDrugsAutofill(query) {
+    const q = norm(query);
+    if (!q) return [];
+    const results = [];
+    const seen = new Set();
+
+    for (const item of getAllDrugs()) {
+      const genMatch = norm(item.generic).includes(q);
+      const brandMatch = item.brands.find((b) => norm(b).includes(q));
+      if (brandMatch || genMatch) {
+        const key = norm(item.generic) + "|" + norm(brandMatch || "");
+        if (!seen.has(key)) {
+          seen.add(key);
+          results.push({ item, brandMatch: brandMatch || null });
+        }
+      }
+      if (results.length >= 8) break;
+    }
+    return results;
+  }
+
+  function normalizeFrequency(rawFreq) {
+    const f = (rawFreq || "").toUpperCase().trim();
+    if (!f) return "OD";
+    if (/\b(OD|1X|ONCE|DAILY)\b/.test(f)) return "OD";
+    if (/\b(BD|BID|2X|TWICE)\b/.test(f)) return "BD";
+    if (/\b(TDS|TID|3X|THRICE)\b/.test(f)) return "TDS";
+    if (/\b(QDS|QID|4X)\b/.test(f)) return "QDS";
+    if (/\b(NOCTE|HS|NIGHT|BEDTIME)\b/.test(f)) return "NOCTE";
+    if (/\b(MANE|MORNING|OM)\b/.test(f)) return "MANE";
+    if (/\b(PRN|SOS|NEEDED)\b/.test(f)) return "PRN";
+    if (/\b(EOD|ALTERNATE)\b/.test(f)) return "EOD";
+    if (/\b(WEEKLY)\b/.test(f)) return "Weekly";
+    if (/\b(STAT|NOW)\b/.test(f)) return "STAT";
+    return f;
+  }
+
+  // --- Duplicate Drug / Class Detection ---
+  function computeDuplicateWarnings() {
+    const classGroups = new Map();
+    const genericGroups = new Map();
+
+    state.rows.forEach((r) => {
+      const gKey = norm(r.genericName || r.drugInput);
+      if (!gKey) return;
+
+      if (!genericGroups.has(gKey)) genericGroups.set(gKey, []);
+      genericGroups.get(gKey).push(r);
+
+      if (r.drugClass) {
+        const cKey = norm(r.drugClass);
+        if (!classGroups.has(cKey)) classGroups.set(cKey, { label: r.drugClass, rows: [] });
+        classGroups.get(cKey).rows.push(r);
+      }
+    });
+
+    const warnedRowIds = new Set();
+    const messages = [];
+
+    classGroups.forEach(({ label, rows }) => {
+      if (rows.length > 1) {
+        rows.forEach((r) => warnedRowIds.add(r.id));
+        const names = rows.map((r) => r.displayText || r.drugInput).join(" & ");
+        messages.push(`Same drug class (${label}): ${names}`);
+      }
+    });
+
+    genericGroups.forEach((rows) => {
+      if (rows.length > 1 && !rows.every((r) => warnedRowIds.has(r.id))) {
+        rows.forEach((r) => warnedRowIds.add(r.id));
+        const names = rows.map((r) => r.displayText || r.drugInput).join(" & ");
+        messages.push(`Duplicate drug: ${names}`);
+      }
+    });
+
+    if (messages.length > 0) {
+      el.dupWarningBanner.textContent = "⚠ " + messages.join("  |  ");
+      el.dupWarningBanner.hidden = false;
+    } else {
+      el.dupWarningBanner.hidden = true;
+    }
+
+    return warnedRowIds;
+  }
+
+  // --- Row Management ---
+  function createRow(initial = {}) {
+    rowCounter += 1;
+    const rawName = initial.drugInput || initial.brandName || initial.genericName || "";
+    const resolved = rawName ? resolveDrugLocal(rawName) : null;
+
+    const genericName = initial.genericName || (resolved ? resolved.entry.generic : rawName);
+    const brandName = initial.brandName || (resolved ? resolved.matchedBrand : null);
+    const drugClass = initial.drugClass || (resolved ? resolved.entry.drugClass : "");
+    const dosesList = resolved ? resolved.entry.doses : (initial.dosesList || []);
+    const displayText = formatDrugDisplay(brandName, genericName);
+
+    return {
+      id: "rx_" + rowCounter,
+      drugInput: displayText,
+      displayText: displayText,
+      genericName: genericName,
+      brandName: brandName,
+      drugClass: drugClass,
+      dose: initial.dose || (dosesList[0] || ""),
+      frequency: initial.frequency ? normalizeFrequency(initial.frequency) : (resolved ? resolved.entry.defaultFreq : "OD"),
+      dosesList: dosesList
+    };
+  }
+
+  function addRow(initial = {}, focusNew = true) {
+    const row = createRow(initial);
+    state.rows.push(row);
+    renderRows();
+    if (focusNew) {
+      const input = document.querySelector(`[data-row-id="${row.id}"] .drug-input`);
+      if (input) input.focus();
+    }
+    return row;
+  }
+
+  function removeRow(id) {
+    state.rows = state.rows.filter((r) => r.id !== id);
+    if (state.rows.length === 0) state.rows.push(createRow());
+    renderRows();
+  }
+
+  function renderRows() {
+    const warnedIds = computeDuplicateWarnings();
+    el.rxList.innerHTML = "";
+
+    state.rows.forEach((row, index) => {
+      const card = document.createElement("article");
+      card.className = "card rx-card" + (warnedIds.has(row.id) ? " has-warning" : "");
+      card.dataset.rowId = row.id;
+
+      const grid = document.createElement("div");
+      grid.className = "rx-row-grid";
+
+      // 1. Index
+      const num = document.createElement("div");
+      num.className = "rx-num";
+      num.textContent = `${index + 1}.`;
+
+      // 2. Drug Name + Autofill
+      const drugField = document.createElement("div");
+      drugField.className = "field";
+
+      const drugInput = document.createElement("input");
+      drugInput.type = "text";
+      drugInput.className = "drug-input";
+      drugInput.placeholder = "Drug / SL Brand (e.g. Concor, Metformin)";
+      drugInput.value = row.drugInput;
+      drugInput.autocomplete = "off";
+
+      const acList = document.createElement("div");
+      acList.className = "autocomplete-list";
+      acList.hidden = true;
+      let acActiveIdx = -1;
+
+      function applySuggestion(item, brandMatch) {
+        row.genericName = item.generic;
+        row.brandName = brandMatch;
+        row.drugClass = item.drugClass || "";
+        row.dosesList = item.doses || [];
+        row.displayText = formatDrugDisplay(brandMatch, item.generic);
+        row.drugInput = row.displayText;
+        if (!row.dose && row.dosesList.length) row.dose = row.dosesList[0];
+        if (item.defaultFreq) row.frequency = item.defaultFreq;
+        acList.hidden = true;
+        renderRows();
+      }
+
+      drugInput.addEventListener("input", (e) => {
+        const val = e.target.value;
+        row.drugInput = val;
+        row.displayText = val;
+        const resolved = resolveDrugLocal(val);
+        if (resolved && resolved.exact) {
+          row.genericName = resolved.entry.generic;
+          row.brandName = resolved.matchedBrand;
+          row.drugClass = resolved.entry.drugClass || "";
+          row.dosesList = resolved.entry.doses || [];
+        } else {
+          row.genericName = val;
+          row.brandName = null;
+          row.drugClass = "";
+        }
+        acActiveIdx = -1;
+        renderAutocomplete(acList, val, applySuggestion);
+        computeDuplicateWarnings();
+        updateDrugCount();
+      });
+
+      drugInput.addEventListener("keydown", (e) => {
+        if (acList.hidden) return;
+        const items = acList.querySelectorAll(".autocomplete-item");
+        if (!items.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          acActiveIdx = (acActiveIdx + 1) % items.length;
+          items.forEach((it, idx) => it.classList.toggle("active", idx === acActiveIdx));
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          acActiveIdx = (acActiveIdx - 1 + items.length) % items.length;
+          items.forEach((it, idx) => it.classList.toggle("active", idx === acActiveIdx));
+        } else if (e.key === "Enter" && acActiveIdx >= 0) {
+          e.preventDefault();
+          items[acActiveIdx].dispatchEvent(new Event("mousedown"));
+        } else if (e.key === "Escape") {
+          acList.hidden = true;
+        }
+      });
+
+      drugInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          acList.hidden = true;
+          const val = row.drugInput.trim();
+          if (!val) return;
+          const resolved = resolveDrugLocal(val);
+          if (resolved && resolved.exact) {
+            const formatted = formatDrugDisplay(resolved.matchedBrand, resolved.entry.generic);
+            if (row.drugInput !== formatted || !row.drugClass) {
+              row.genericName = resolved.entry.generic;
+              row.brandName = resolved.matchedBrand;
+              row.drugClass = resolved.entry.drugClass || "";
+              row.dosesList = resolved.entry.doses || [];
+              row.displayText = formatted;
+              row.drugInput = formatted;
+              if (!row.dose && row.dosesList.length) row.dose = row.dosesList[0];
+              renderRows();
+            }
+          } else if (val.length >= 3) {
+            // Save manual unknown drug silently for faster offline recall
+            saveCustomDrug({
+              generic: val,
+              brand: null,
+              dose: row.dose,
+              frequency: row.frequency
+            });
+          }
+        }, 150);
+      });
+
+      drugField.appendChild(drugInput);
+      drugField.appendChild(acList);
+
+      if (row.drugClass) {
+        const tag = document.createElement("span");
+        tag.className = "class-tag" + (warnedIds.has(row.id) ? " warn" : "");
+        tag.textContent = warnedIds.has(row.id) ? `⚠ ${row.drugClass} (Duplicate)` : row.drugClass;
+        drugField.appendChild(tag);
+      }
+
+      // 3. Dose + Quick Chips
+      const doseField = document.createElement("div");
+      doseField.className = "field";
+      const doseInput = document.createElement("input");
+      doseInput.type = "text";
+      doseInput.placeholder = "Dose (e.g. 500 mg)";
+      doseInput.value = row.dose;
+      doseInput.addEventListener("input", (e) => {
+        row.dose = e.target.value;
+      });
+      doseField.appendChild(doseInput);
+
+      if (row.dosesList && row.dosesList.length) {
+        const chips = document.createElement("div");
+        chips.className = "quick-chips";
+        row.dosesList.slice(0, 3).forEach((d) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip-btn" + (row.dose === d ? " selected" : "");
+          b.textContent = d;
+          b.addEventListener("click", () => { row.dose = d; renderRows(); });
+          chips.appendChild(b);
+        });
+        doseField.appendChild(chips);
+      }
+
+      // 4. Frequency + Quick Chips
+      const freqField = document.createElement("div");
+      freqField.className = "field";
+      const freqSelect = document.createElement("select");
+      window.SL_FREQUENCIES.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f.code;
+        opt.textContent = f.label;
+        if (row.frequency === f.code) opt.selected = true;
+        freqSelect.appendChild(opt);
+      });
+      freqSelect.addEventListener("change", (e) => { row.frequency = e.target.value; renderRows(); });
+      freqField.appendChild(freqSelect);
+
+      const fChips = document.createElement("div");
+      fChips.className = "quick-chips";
+      ["OD", "BD", "TDS", "NOCTE", "PRN"].forEach((code) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip-btn" + (row.frequency === code ? " selected" : "");
+        b.textContent = code;
+        b.addEventListener("click", () => { row.frequency = code; renderRows(); });
+        fChips.appendChild(b);
+      });
+      freqField.appendChild(fChips);
+
+      // 5. Remove button
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "icon-btn danger";
+      delBtn.title = "Remove";
+      delBtn.innerHTML = "&times;";
+      delBtn.addEventListener("click", () => removeRow(row.id));
+
+      grid.appendChild(num);
+      grid.appendChild(drugField);
+      grid.appendChild(doseField);
+      grid.appendChild(freqField);
+      grid.appendChild(delBtn);
+      card.appendChild(grid);
+      el.rxList.appendChild(card);
+    });
+
+    updateDrugCount();
+  }
+
+  function renderAutocomplete(container, query, onSelect) {
+    const matches = searchDrugsAutofill(query);
+    if (!query.trim() || !matches.length) {
+      container.hidden = true;
+      return;
+    }
+    container.innerHTML = "";
+    matches.forEach(({ item, brandMatch }) => {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      const main = document.createElement("span");
+      main.className = "ac-main";
+      main.textContent = formatDrugDisplay(brandMatch, item.generic);
+      const sub = document.createElement("span");
+      sub.className = "ac-sub";
+      sub.textContent = item.drugClass || (item.brands[0] ? `e.g. ${item.brands[0]}` : "");
+      div.appendChild(main);
+      div.appendChild(sub);
+      div.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        onSelect(item, brandMatch);
+      });
+      container.appendChild(div);
+    });
+    container.hidden = false;
+  }
+
+  function updateDrugCount() {
+    const count = state.rows.filter((r) => r.drugInput.trim()).length;
+    el.drugCountBadge.textContent = `(${count})`;
+  }
+
+  // --- Other Investigations (FBS, PPBS, HbA1c, LFT, Uric Acid, USS, etc.) ---
+  function getAllLabNames() {
+    const merged = [...state.customLabs, ...(window.SL_INVESTIGATIONS || [])];
+    const seen = new Set();
+    return merged.filter((name) => {
+      const k = norm(name);
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function saveCustomLab(name) {
+    const clean = (name || "").trim();
+    if (clean.length < 2) return;
+    const all = getAllLabNames();
+    if (all.some((n) => norm(n) === norm(clean))) return;
+    state.customLabs.unshift(clean);
+    localStorage.setItem(STORAGE.CUSTOM_LABS, JSON.stringify(state.customLabs));
+  }
+
+  function addOtherLab(name = "", value = "", focusNew = true) {
+    invCounter += 1;
+    const item = { id: "inv_" + invCounter, name: name.trim(), value: value.trim() };
+    state.otherLabs.push(item);
+    renderOtherLabs();
+    updateInvSummary();
+    if (focusNew) {
+      const inp = document.querySelector(`[data-inv-id="${item.id}"] .inv-name-input`);
+      if (inp) inp.focus();
+    }
+    return item;
+  }
+
+  function removeOtherLab(id) {
+    state.otherLabs = state.otherLabs.filter((x) => x.id !== id);
+    renderOtherLabs();
+    updateInvSummary();
+  }
+
+  function upsertOtherLab(name, value) {
+    const cleanName = (name || "").trim();
+    const cleanVal = (value || "").trim();
+    if (!cleanName || !cleanVal) return false;
+    saveCustomLab(cleanName);
+    const existing = state.otherLabs.find((x) => norm(x.name) === norm(cleanName));
+    if (existing) {
+      if (existing.value === cleanVal) return false;
+      existing.value = cleanVal;
+      renderOtherLabs();
+      updateInvSummary();
+      return true;
+    }
+    addOtherLab(cleanName, cleanVal, false);
+    return true;
+  }
+
+  function renderOtherLabs() {
+    el.otherInvList.innerHTML = "";
+    state.otherLabs.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "other-inv-row";
+      row.dataset.invId = item.id;
+
+      // Test Name + Autofill
+      const nameField = document.createElement("div");
+      nameField.className = "field";
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "inv-name-input";
+      nameInput.placeholder = "Test (e.g. FBS, HbA1c, USS Abdomen)";
+      nameInput.value = item.name;
+      nameInput.autocomplete = "off";
+
+      const acList = document.createElement("div");
+      acList.className = "autocomplete-list";
+      acList.hidden = true;
+      let acIdx = -1;
+
+      function showLabAc(q) {
+        const nq = norm(q);
+        if (!nq) { acList.hidden = true; return; }
+        const matches = getAllLabNames().filter((n) => norm(n).includes(nq)).slice(0, 7);
+        if (!matches.length) { acList.hidden = true; return; }
+        acList.innerHTML = "";
+        matches.forEach((m) => {
+          const div = document.createElement("div");
+          div.className = "autocomplete-item";
+          div.innerHTML = `<span class="ac-main">${m}</span>`;
+          div.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            item.name = m;
+            nameInput.value = m;
+            acList.hidden = true;
+            updateInvSummary();
+            valInput.focus();
+          });
+          acList.appendChild(div);
+        });
+        acList.hidden = false;
+      }
+
+      nameInput.addEventListener("input", (e) => {
+        item.name = e.target.value;
+        acIdx = -1;
+        showLabAc(item.name);
+        updateInvSummary();
+      });
+
+      nameInput.addEventListener("keydown", (e) => {
+        if (acList.hidden) return;
+        const items = acList.querySelectorAll(".autocomplete-item");
+        if (!items.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          acIdx = (acIdx + 1) % items.length;
+          items.forEach((it, idx) => it.classList.toggle("active", idx === acIdx));
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          acIdx = (acIdx - 1 + items.length) % items.length;
+          items.forEach((it, idx) => it.classList.toggle("active", idx === acIdx));
+        } else if (e.key === "Enter" && acIdx >= 0) {
+          e.preventDefault();
+          items[acIdx].dispatchEvent(new Event("mousedown"));
+        } else if (e.key === "Escape") {
+          acList.hidden = true;
+        }
+      });
+
+      nameInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          acList.hidden = true;
+          if (item.name.trim().length >= 2) saveCustomLab(item.name.trim());
+        }, 140);
+      });
+
+      nameField.appendChild(nameInput);
+      nameField.appendChild(acList);
+
+      // Value / Finding
+      const valField = document.createElement("div");
+      valField.className = "field";
+      const valInput = document.createElement("input");
+      valInput.type = "text";
+      valInput.placeholder = "Value / Finding (e.g. 126, Fatty liver)";
+      valInput.value = item.value;
+      valInput.addEventListener("input", (e) => {
+        item.value = e.target.value;
+        updateInvSummary();
+      });
+      valField.appendChild(valInput);
+
+      // Remove
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "icon-btn danger";
+      delBtn.title = "Remove";
+      delBtn.innerHTML = "&times;";
+      delBtn.addEventListener("click", () => removeOtherLab(item.id));
+
+      row.appendChild(nameField);
+      row.appendChild(valField);
+      row.appendChild(delBtn);
+      el.otherInvList.appendChild(row);
+    });
+  }
+
+  // --- SCr Auto-Unit Judgment (mg/dL vs µmol/L) ---
+  function formatScrWithUnit(raw) {
+    const s = (raw || "").trim();
+    if (!s) {
+      el.scrUnitHint.textContent = "(mg/dL or µmol/L)";
+      return "";
+    }
+    const numMatch = s.match(/(\d+(?:\.\d+)?)/);
+    if (!numMatch) {
+      el.scrUnitHint.textContent = "(mg/dL or µmol/L)";
+      return s;
+    }
+    const val = parseFloat(numMatch[1]);
+    const explicitUmol = /umol|µmol/i.test(s);
+    const explicitMg = /mg/i.test(s);
+
+    // Auto-judge: >= 20 (e.g. in tens/hundreds like 110) is µmol/L unless explicitly mg/dL
+    const isUmol = explicitUmol || (!explicitMg && val >= 20);
+    if (isUmol) {
+      const mgVal = (val / 88.4).toFixed(2);
+      el.scrUnitHint.textContent = `µmol/L (= ${mgVal} mg/dL)`;
+      return `${val} µmol/L (${mgVal} mg/dL)`;
+    } else {
+      const umolVal = Math.round(val * 88.4);
+      el.scrUnitHint.textContent = `mg/dL (= ${umolVal} µmol/L)`;
+      return `${val} mg/dL (${umolVal} µmol/L)`;
+    }
+  }
+
+  // --- Investigations Summary (Max-Condensed) ---
+  function updateInvSummary() {
+    const l = state.labs;
+    const parts = [];
+
+    const fbc = [];
+    if (l.hb) fbc.push(`Hb ${l.hb}`);
+    if (l.wbc) fbc.push(`WBC ${l.wbc}`);
+    if (l.plt) fbc.push(`PLT ${l.plt}`);
+    if (fbc.length) parts.push(`FBC: ${fbc.join(" | ")}`);
+
+    const rft = [];
+    const scrFormatted = formatScrWithUnit(l.scr);
+    if (scrFormatted) rft.push(`SCr ${scrFormatted}`);
+    if (l.egfr) rft.push(`eGFR ${l.egfr}`);
+    if (rft.length) parts.push(`RFT: ${rft.join(" | ")}`);
+
+    const lip = [];
+    if (l.tc) lip.push(`TC ${l.tc}`);
+    if (l.ldl) lip.push(`LDL ${l.ldl}`);
+    if (l.tg) lip.push(`TG ${l.tg}`);
+    if (lip.length) parts.push(`Lipids: ${lip.join(" | ")}`);
+
+    state.otherLabs.forEach((o) => {
+      if (o.name.trim() && o.value.trim()) {
+        parts.push(`${o.name.trim()}: ${o.value.trim()}`);
+      } else if (o.name.trim()) {
+        parts.push(o.name.trim());
+      }
+    });
+
+    el.invSummaryText.textContent = parts.length ? parts.join("   •   ") : "No investigations entered.";
+  }
+
+  function syncLabInputsFromState() {
+    el.labHb.value = state.labs.hb;
+    el.labWbc.value = state.labs.wbc;
+    el.labPlt.value = state.labs.plt;
+    el.labScr.value = state.labs.scr;
+    el.labEgfr.value = state.labs.egfr;
+    el.labTc.value = state.labs.tc;
+    el.labLdl.value = state.labs.ldl;
+    el.labTg.value = state.labs.tg;
+    renderOtherLabs();
+    updateInvSummary();
+  }
+
+  function bindLabInput(inputEl, key) {
+    inputEl.addEventListener("input", (e) => {
+      state.labs[key] = e.target.value.trim();
+      updateInvSummary();
+    });
+  }
+
+  bindLabInput(el.labHb, "hb");
+  bindLabInput(el.labWbc, "wbc");
+  bindLabInput(el.labPlt, "plt");
+  bindLabInput(el.labScr, "scr");
+  bindLabInput(el.labEgfr, "egfr");
+  bindLabInput(el.labTc, "tc");
+  bindLabInput(el.labLdl, "ldl");
+  bindLabInput(el.labTg, "tg");
+
+  function applyDetectedLabs(labsObj, otherLabsArr) {
+    let updated = false;
+    if (labsObj) {
+      ["hb", "wbc", "plt", "scr", "egfr", "tc", "ldl", "tg"].forEach((k) => {
+        const v = labsObj[k];
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          state.labs[k] = String(v).trim();
+          updated = true;
+        }
+      });
+    }
+    if (Array.isArray(otherLabsArr)) {
+      otherLabsArr.forEach((o) => {
+        if (o && o.name && o.value) {
+          if (upsertOtherLab(o.name, o.value)) updated = true;
+        }
+      });
+    }
+    if (updated) syncLabInputsFromState();
+    return updated;
+  }
+
+  // --- Live Camera & Auto-Scan (Rx + Labs) ---
+  async function startCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      state.stream = stream;
+      state.cameraActive = true;
+      el.cameraVideo.srcObject = stream;
+      el.viewportWrap.hidden = false;
+      el.liveDot.hidden = false;
+      el.btnToggleCamera.textContent = "Stop Camera";
+      el.btnToggleCamera.classList.remove("btn-primary");
+      el.btnToggleCamera.classList.add("btn-secondary");
+      if (el.chkAutoScan.checked) startAutoScanLoop();
+    } catch {
+      showToast("Camera unavailable — check browser permissions");
+    }
+  }
+
+  function stopCamera() {
+    clearInterval(state.autoScanTimer);
+    state.autoScanTimer = null;
+    if (state.stream) {
+      state.stream.getTracks().forEach((t) => t.stop());
+      state.stream = null;
+    }
+    state.cameraActive = false;
+    el.cameraVideo.srcObject = null;
+    el.viewportWrap.hidden = true;
+    el.liveDot.hidden = true;
+    el.scanLine.classList.remove("scanning");
+    el.btnToggleCamera.textContent = "Start Camera";
+    el.btnToggleCamera.classList.remove("btn-secondary");
+    el.btnToggleCamera.classList.add("btn-primary");
+  }
+
+  function startAutoScanLoop() {
+    clearInterval(state.autoScanTimer);
+    if (!state.cameraActive) return;
+    el.scanLine.classList.add("scanning");
+    el.scanStatusText.textContent = `Auto-scanning (${state.scanIntervalMs / 1000}s)…`;
+    state.autoScanTimer = setInterval(() => {
+      if (!state.isScanning && state.cameraActive) scanCurrentFrame();
+    }, state.scanIntervalMs);
+  }
+
+  async function scanCurrentFrame() {
+    if (!state.cameraActive || el.cameraVideo.readyState < 2 || state.isScanning) return;
+    const canvas = el.captureCanvas;
+    canvas.width = el.cameraVideo.videoWidth || 1280;
+    canvas.height = el.cameraVideo.videoHeight || 720;
+    canvas.getContext("2d").drawImage(el.cameraVideo, 0, 0, canvas.width, canvas.height);
+    await processImage(canvas.toDataURL("image/jpeg", 0.85));
+  }
+
+  async function processImage(dataUrl) {
+    state.isScanning = true;
+    el.scanStatusText.textContent = state.geminiKey ? "AI reading…" : "OCR reading…";
+    el.scanLine.classList.add("scanning");
+
+    try {
+      const mode = el.selectScanMode.value;
+      const result = state.geminiKey
+        ? await extractWithGemini(dataUrl, mode)
+        : await extractWithTesseract(dataUrl, mode);
+
+      let addedDrugs = 0;
+      if (result.drugs && result.drugs.length) {
+        result.drugs.forEach((d) => {
+          saveCustomDrug(d);
+          if (upsertDrugToForm(d)) addedDrugs++;
+        });
+      }
+      const labsUpdated = applyDetectedLabs(result.labs, result.otherLabs);
+
+      if (addedDrugs > 0 || labsUpdated) {
+        const msg = [
+          addedDrugs ? `+${addedDrugs} drug(s)` : "",
+          labsUpdated ? "labs updated" : ""
+        ].filter(Boolean).join(", ");
+        el.scanStatusText.textContent = `Captured: ${msg}`;
+        showToast(`Captured: ${msg}`);
+      } else {
+        el.scanStatusText.textContent = "Scanning… hold chart or report steady";
+      }
+    } catch (err) {
+      el.scanStatusText.textContent = "Error: " + err.message;
+    } finally {
+      state.isScanning = false;
+      if (!el.chkAutoScan.checked) el.scanLine.classList.remove("scanning");
+    }
+  }
+
+  async function extractWithGemini(dataUrl, mode) {
+    const base64 = dataUrl.split(",")[1];
+    const prompt = `You are a clinical assistant in Sri Lanka. Inspect this image (mode: ${mode}).
+1. If it shows medications / a drug chart: extract each drug, converting any Sri Lankan or international brand name to its generic name (use Google Search if unsure). Normalize frequency to OD, BD, TDS, QDS, NOCTE, MANE, PRN, EOD, Weekly, or STAT.
+2. If it shows lab or imaging reports:
+   - Core panels (extract ONLY these keys if present):
+     - FBC: hb, wbc, plt
+     - RFT: scr, egfr
+     - Lipid Profile: tc, ldl, tg
+   - Any OTHER investigations (e.g., FBS, PPBS, RBS, HbA1c, Blood Urea, Uric Acid, AST, ALT, ALP, Total Bilirubin, Albumin, TSH, CRP, ESR, Na+, K+, UFR, USS Abdomen, CXR, ECG, Echo): put in "otherLabs" as [{"name":"<short test name>","value":"<value or concise finding>"}].
+Return ONLY valid JSON (no markdown):
+{"drugs":[{"brand":"<brand or null>","generic":"<generic>","dose":"<dose>","frequency":"<freq>","drugClass":"<class>"}],"labs":{"hb":"","wbc":"","plt":"","scr":"","egfr":"","tc":"","ldl":"","tg":""},"otherLabs":[]}`;
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
+          tools: [{ google_search: {} }]
+        })
+      }
+    );
+    if (!resp.ok) throw new Error(`API ${resp.status}`);
+    const data = await resp.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "";
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return { drugs: [], labs: {}, otherLabs: [] };
+    return JSON.parse(match[0]);
+  }
+
+  async function extractWithTesseract(dataUrl, mode) {
+    if (!window.Tesseract) throw new Error("OCR loading");
+    const res = await window.Tesseract.recognize(dataUrl, "eng");
+    const rawText = res?.data?.text || "";
+    const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 2);
+
+    const drugs = mode === "labs" ? [] : parseDrugLines(lines);
+    const parsedLabs = mode === "rx" ? { labs: {}, otherLabs: [] } : parseLabText(rawText);
+    return { drugs, labs: parsedLabs.labs, otherLabs: parsedLabs.otherLabs };
+  }
+
+  function parseDrugLines(lines) {
+    const found = [];
+    for (const line of lines) {
+      const doseMatch = line.match(/(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|puffs?|tabs?))/i);
+      const freqMatch = line.match(/\b(OD|BD|BID|TDS|TID|QDS|QID|NOCTE|MANE|PRN|SOS|EOD|WEEKLY|STAT)\b/i);
+      const beforeDose = doseMatch ? line.slice(0, doseMatch.index).trim() : line;
+      const words = beforeDose.replace(/[^a-zA-Z0-9\s+-]/g, " ").trim().split(/\s+/);
+      let resolved = null;
+      for (let len = Math.min(3, words.length); len >= 1; len--) {
+        const res = resolveDrugLocal(words.slice(0, len).join(" "));
+        if (res) { resolved = res; break; }
+      }
+      if (resolved) {
+        found.push({
+          brand: resolved.matchedBrand,
+          generic: resolved.entry.generic,
+          drugClass: resolved.entry.drugClass,
+          dose: doseMatch ? doseMatch[1] : (resolved.entry.doses[0] || ""),
+          frequency: freqMatch ? normalizeFrequency(freqMatch[1]) : resolved.entry.defaultFreq
+        });
+      }
+    }
+    return found;
+  }
+
+  function parseLabText(text) {
+    const labs = {};
+    const otherLabs = [];
+    const grab = (regex) => {
+      const m = text.match(regex);
+      return m ? m[1] : "";
+    };
+    labs.hb = grab(/(?:hb|ha?emoglobin)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.wbc = grab(/(?:wbc|white\s*blood\s*cell|total\s*wbc)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.plt = grab(/(?:plt|platelets?)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.scr = grab(/(?:scr|s\.?\s*creatinine|serum\s*creatinine|creatinine)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.egfr = grab(/(?:egfr)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.tc = grab(/(?:total\s*cholesterol|\btc\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.ldl = grab(/(?:\bldl\b(?:\s*cholesterol)?)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+    labs.tg = grab(/(?:triglycerides?|\btg\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i);
+
+    const otherPatterns = [
+      ["FBS", /(?:fbs|fasting\s*blood\s*sugar|fasting\s*glucose)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["PPBS", /(?:ppbs|post\s*prandial)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["RBS", /(?:rbs|random\s*blood\s*sugar)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["HbA1c", /(?:hba1c|a1c)\s*[:\-=]?\s*(\d+(?:\.\d+)?\s*%?)/i],
+      ["Blood Urea", /(?:blood\s*urea|\burea\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["Uric Acid", /(?:uric\s*acid)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["AST (SGOT)", /(?:ast|sgot)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["ALT (SGPT)", /(?:alt|sgpt)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["ALP", /(?:\balp\b|alkaline\s*phosphatase)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["Total Bilirubin", /(?:total\s*bilirubin|bilirubin)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["TSH", /(?:\btsh\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["CRP", /(?:\bcrp\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i],
+      ["ESR", /(?:\besr\b)\s*[:\-=]?\s*(\d+(?:\.\d+)?)/i]
+    ];
+    otherPatterns.forEach(([name, rx]) => {
+      const val = grab(rx);
+      if (val) otherLabs.push({ name, value: val });
+    });
+
+    return { labs, otherLabs };
+  }
+
+  function upsertDrugToForm(d) {
+    const targetGen = norm(d.generic);
+    if (!targetGen) return false;
+    const exists = state.rows.some((r) => norm(r.genericName || r.drugInput) === targetGen);
+    if (exists) return false;
+    if (state.rows.length === 1 && !state.rows[0].drugInput.trim()) state.rows = [];
+    addRow({
+      genericName: d.generic,
+      brandName: d.brand || null,
+      drugClass: d.drugClass || "",
+      dose: d.dose || "",
+      frequency: d.frequency || "OD"
+    }, false);
+    return true;
+  }
+
+  // --- Copy Helpers ---
+  function getRxText() {
+    const valid = state.rows.filter((r) => r.drugInput.trim());
+    return valid.map((r, i) => {
+      const name = r.displayText || r.drugInput.trim();
+      const dose = r.dose ? ` — ${r.dose}` : "";
+      const freq = r.frequency ? ` — ${r.frequency}` : "";
+      return `${i + 1}. ${name}${dose}${freq}`;
+    }).join("\n");
+  }
+
+  el.btnCopyLabs.addEventListener("click", () => {
+    navigator.clipboard.writeText(el.invSummaryText.textContent).then(() => showToast("Investigations copied"));
+  });
+
+  el.btnCopyRxOnly.addEventListener("click", () => {
+    const rx = getRxText();
+    if (!rx) return showToast("No prescriptions to copy");
+    navigator.clipboard.writeText(rx).then(() => showToast("Prescriptions copied"));
+  });
+
+  el.btnCopyAll.addEventListener("click", () => {
+    const inv = el.invSummaryText.textContent;
+    const rx = getRxText();
+    const out = [
+      inv !== "No investigations entered." ? `Investigations:\n${inv}` : "",
+      rx ? `Prescriptions:\n${rx}` : ""
+    ].filter(Boolean).join("\n\n");
+    if (!out) return showToast("Nothing to copy yet");
+    navigator.clipboard.writeText(out).then(() => showToast("Copied summary & prescriptions"));
+  });
+
+  // --- Other Listeners ---
+  el.btnToggleInvPanel.addEventListener("click", () => {
+    const isHidden = el.invPanel.hidden;
+    el.invPanel.hidden = !isHidden;
+    el.btnToggleInvPanel.setAttribute("aria-expanded", String(isHidden));
+    el.btnToggleInvPanel.hidden = isHidden;
+    if (isHidden) el.labHb.focus();
+  });
+
+  el.btnCollapseInv.addEventListener("click", () => {
+    el.invPanel.hidden = true;
+    el.btnToggleInvPanel.hidden = false;
+    el.btnToggleInvPanel.setAttribute("aria-expanded", "false");
+  });
+
+  el.btnAddDrug.addEventListener("click", () => addRow({}, true));
+  el.btnAddInv.addEventListener("click", () => addOtherLab("", "", true));
+
+  el.btnClearLabs.addEventListener("click", () => {
+    state.labs = { hb: "", wbc: "", plt: "", scr: "", egfr: "", tc: "", ldl: "", tg: "" };
+    state.otherLabs = [];
+    syncLabInputsFromState();
+  });
+
+  // --- Patient Navigation & Print ---
+  function saveCurrentPatient() {
+    state.patients[String(state.patientNumber)] = {
+      labs: { ...state.labs },
+      otherLabs: state.otherLabs.map((o) => ({ ...o })),
+      rows: state.rows.map((r) => ({ ...r }))
+    };
+    localStorage.setItem(STORAGE.PATIENTS, JSON.stringify(state.patients));
+  }
+
+  function loadPatient(num) {
+    state.patientNumber = Math.max(1, num);
+    localStorage.setItem(STORAGE.PATIENT_NUM, String(state.patientNumber));
+    el.patientNumber.textContent = String(state.patientNumber);
+    el.btnPrevPatient.disabled = state.patientNumber <= 1;
+
+    const saved = state.patients[String(state.patientNumber)];
+    if (saved) {
+      state.labs = { hb: "", wbc: "", plt: "", scr: "", egfr: "", tc: "", ldl: "", tg: "", ...(saved.labs || {}) };
+      state.otherLabs = Array.isArray(saved.otherLabs) ? saved.otherLabs.map((o) => ({ ...o })) : [];
+      state.rows = Array.isArray(saved.rows) && saved.rows.length
+        ? saved.rows.map((r) => ({ ...r }))
+        : [createRow()];
+    } else {
+      state.labs = { hb: "", wbc: "", plt: "", scr: "", egfr: "", tc: "", ldl: "", tg: "" };
+      state.otherLabs = [];
+      state.rows = [createRow()];
+    }
+    syncLabInputsFromState();
+    renderRows();
+  }
+
+  el.btnPrevPatient.addEventListener("click", () => {
+    if (state.patientNumber <= 1) return;
+    saveCurrentPatient();
+    loadPatient(state.patientNumber - 1);
+    showToast(`Patient #${state.patientNumber}`);
+  });
+
+  el.btnNextPatient.addEventListener("click", () => {
+    saveCurrentPatient();
+    loadPatient(state.patientNumber + 1);
+    showToast(`Patient #${state.patientNumber}`);
+  });
+
+  el.btnPrint.addEventListener("click", () => {
+    el.printPatientNum.textContent = String(state.patientNumber);
+    el.printDate.textContent = new Date().toLocaleDateString();
+    el.printRxBox.textContent = getRxText() || "No medications prescribed.";
+    window.print();
+  });
+
+  el.btnToggleCamera.addEventListener("click", () => {
+    if (state.cameraActive) stopCamera();
+    else startCamera();
+  });
+
+  el.chkAutoScan.addEventListener("change", () => {
+    if (!state.cameraActive) return;
+    if (el.chkAutoScan.checked) startAutoScanLoop();
+    else {
+      clearInterval(state.autoScanTimer);
+      el.scanLine.classList.remove("scanning");
+      el.scanStatusText.textContent = "Paused";
+    }
+  });
+
+  el.btnScanNow.addEventListener("click", () => scanCurrentFrame());
+
+  el.fileImageInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => processImage(reader.result);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  // Settings Modal
+  el.btnSettings.addEventListener("click", () => {
+    el.inputGeminiKey.value = state.geminiKey;
+    el.selectScanInterval.value = String(state.scanIntervalMs);
+    el.customDrugStats.textContent = `Saved custom drugs/brands: ${state.customDrugs.length}`;
+    el.settingsModal.hidden = false;
+  });
+
+  el.btnCloseSettings.addEventListener("click", () => { el.settingsModal.hidden = true; });
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) el.settingsModal.hidden = true;
+  });
+
+  el.btnSaveSettings.addEventListener("click", () => {
+    state.geminiKey = el.inputGeminiKey.value.trim();
+    state.scanIntervalMs = parseInt(el.selectScanInterval.value, 10) || 3000;
+    localStorage.setItem(STORAGE.GEMINI_KEY, state.geminiKey);
+    localStorage.setItem(STORAGE.SCAN_INTERVAL, String(state.scanIntervalMs));
+    if (state.cameraActive && el.chkAutoScan.checked) startAutoScanLoop();
+    el.settingsModal.hidden = true;
+    showToast("Saved");
+  });
+
+  el.btnClearKey.addEventListener("click", () => {
+    state.geminiKey = "";
+    el.inputGeminiKey.value = "";
+    localStorage.removeItem(STORAGE.GEMINI_KEY);
+    showToast("Key cleared");
+  });
+
+  // Init
+  loadPatient(state.patientNumber);
+})();
+
+</script>
+</body>
+</html>
